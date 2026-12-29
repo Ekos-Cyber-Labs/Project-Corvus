@@ -764,9 +764,14 @@ def _make_ca(workdir: Path, name: str) -> tuple[Path, Path]:
     """Create a stock-like self-signed CA with no Key Usage extension."""
     key = workdir / f"{name}.key"
     crt = workdir / f"{name}.pem"
+    # Own config: the system openssl.cnf (Debian, Ubuntu) adds key identifiers.
+    config = workdir / f"{name}.cnf"
+    config.write_text("[req]\ndistinguished_name=dn\n[dn]\n", encoding="utf-8")
     _openssl(
         "req",
         "-x509",
+        "-config",
+        str(config),
         "-newkey",
         "rsa:2048",
         "-keyout",
