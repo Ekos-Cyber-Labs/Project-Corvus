@@ -533,6 +533,20 @@ Evidence: the poll writes to `--store` (default `data/live`) and the analysis re
 
 Shadow and approval guarantees are unchanged: the sweep only reads and analyzes — it never proposes, deploys, or approves rules. Read-only status lives at `GET /api/dashboard`, `GET /api/sweep/status`, and `GET /api/settings` (see `docs/architecture.md`).
 
+## Standards and data sources
+
+Corvus follows public standards instead of its own conventions, and is tested on public attack recordings plus our own lab data.
+
+| Source | What we use it for | Pin | License |
+|---|---|---|---|
+| [OCSF](https://github.com/ocsf/ocsf-schema) (Open Cybersecurity Schema Framework) | Event format for everything inside Corvus; emitted records are validated against the pinned schema | v1.9.0 | Apache-2.0 |
+| [OTRF Security-Datasets](https://github.com/OTRF/Security-Datasets) | Test data: atomic Windows attack recordings with technique labels, and one multi-stage chain (APT29, day 1) | `d9d40ef` | MIT |
+| [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES) | Test data: 279 Windows event log samples with tactic labels | `4ceed2f` | GPL-3.0 |
+
+Techniques are named with MITRE ATT&CK and detection rules are written in Sigma. `scripts/fetch_datasets.py` downloads every source at its pinned revision, checks SHA-256 digests, and writes to git-ignored `data/`; none of these files is committed or redistributed here.
+
+Details: [docs/ocsf.md](docs/ocsf.md) (classes, fields, mappings) and [datasets/README.md](datasets/README.md) (full revisions, licenses, ground truth, checksums).
+
 ## Data policy
 
 Only public datasets (OTRF Security-Datasets, EVTX-ATTACK-SAMPLES) or lab-generated data. No customer data, no real names. Most fixtures use reserved documentation ranges and private lab ranges with `example.com`. The Linux corpus (`tests/fixtures/linux/sshd_real_corpus.jsonl` and the tests that use it) is real traffic from our own lab and may contain public addresses of lab hosts and of the people who logged in. Datasets are fetched with checksums and never committed.
@@ -542,6 +556,10 @@ Only public datasets (OTRF Security-Datasets, EVTX-ATTACK-SAMPLES) or lab-genera
 Corvus is alpha and is developed on the `dev` branch. `main` only receives a version when `dev` is stable; the hackathon submission is the tag `v1.0-submission` and is never moved.
 
 Commands (full detail in [Run it yourself](#run-it-yourself)): `make install`, `make lint` (ruff, ruff format check, mypy), `make test` (full pytest; needs Postgres, see part 10), `make ui-test`, `make up` / `make down`, `corvus version`, `corvus db migrate`. Secrets reach the services only through a file outside the repository (`CORVUS_ENV_FILE`).
+
+Continuous integration: `.github/workflows/ci.yml` runs on every push to `dev` and `main` and on pull requests: lint and types, the Python tests against a throwaway Postgres, the UI tests and build, and a gitleaks scan of the full history. It uses no secrets and calls no model. Tests that need the unpublished lab replays or the large replay datasets skip there, so run the full suite locally before a release.
+
+Delivery metrics: `scripts/dora_metrics.py` records deployments and reports the five DORA metrics (see [docs/dora.md](docs/dora.md)).
 
 Layout: `corvus/adapters` (SIEM interface, `wazuh/`, `replay/`), `corvus/normalize` (OCSF), `corvus/state` (Postgres schema, migrations, queue), `corvus/correlate`, `corvus/llm` (clients, prompts, schemas, agent loop), `corvus/guardrails` (validators, pseudonymizer, egress filter), `corvus/learning` (rule generation, backtest, shadow, lifecycle), `corvus/api`, `ui/`, `eval/` (harness and ground truth), `lab/`, `tests/`, `docs/`.
 

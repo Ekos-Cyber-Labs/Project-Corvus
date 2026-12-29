@@ -1,6 +1,7 @@
 # Evaluation datasets
 
-Public Windows atomic datasets used by the eval harness. Dataset files
+Public datasets used by the tests and the eval harness, plus the pinned
+reference material (ATT&CK, Sigma, Wazuh rules, OCSF schema). These files
 are never committed (see "Data policy" in the top-level README): they live under `data/` (git
 ignored) and are fetched with [fetch_datasets.py](../scripts/fetch_datasets.py).
 Ground truth (per-file ATT&CK techniques and tactics) is derived with
@@ -272,6 +273,21 @@ the environment, never stored.
   value on every record, and it matches what the 4.14.9 manager
   decoded. `LOGIN`, `CONFIG_CHANGE`, `ANOM_PROMISCUOUS` and
   `MAC_STATUS` records are not covered by that measurement.
+
+## 7. OCSF schema (event format standard, v1.9.0)
+
+- Source: <https://github.com/ocsf/ocsf-schema>, tag `1.9.0`, fetched
+  from commit `856d462bd20dc46cc1ffed2dfffe3b91ef0fbeba` (tag resolved
+  and verified on 2026-10-28).
+- License: Apache-2.0 (upstream `LICENSE`, fetched beside the schema;
+  see [NOTICE](../NOTICE)). Lives in git-ignored `data/ocsf-schema/`
+  and is never committed.
+- What we use it for: this is a standard, not test data.
+  `corvus/normalize/conformance.py` validates emitted OCSF records
+  against these files. Only the subset it needs is fetched:
+  `categories.json`, `dictionary.json`, `events`, `objects`, `profiles`
+  and `extensions/windows`. The classes Corvus emits are described in
+  [docs/ocsf.md](../docs/ocsf.md).
 
 ## Checksums
 
