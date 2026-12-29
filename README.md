@@ -559,6 +559,8 @@ Commands (full detail in [Run it yourself](#run-it-yourself)): `make install`, `
 
 Continuous integration: `.github/workflows/ci.yml` runs on every push to `dev` and `main` and on pull requests: lint and types, the Python tests against a throwaway Postgres, the UI tests and build, and a gitleaks scan of the full history. It uses no secrets and calls no model. Tests that need the unpublished lab replays or the large replay datasets skip there, so run the full suite locally before a release.
 
+Dependency audit: `.github/workflows/audit.yml` checks `uv.lock` and `ui/package-lock.json` against the OSV database on the same events and weekly (the weekly run starts once the workflow is on `main`). Exceptions live in `osv-scanner.toml`, need a reason, and expire: after their date the audit fails again. Container images are not covered.
+
 Delivery metrics: `scripts/dora_metrics.py` records deployments and reports the five DORA metrics (see [docs/dora.md](docs/dora.md)).
 
 Layout: `corvus/adapters` (SIEM interface, `wazuh/`, `replay/`), `corvus/normalize` (OCSF), `corvus/state` (Postgres schema, migrations, queue), `corvus/correlate`, `corvus/llm` (clients, prompts, schemas, agent loop), `corvus/guardrails` (validators, pseudonymizer, egress filter), `corvus/learning` (rule generation, backtest, shadow, lifecycle), `corvus/api`, `ui/`, `eval/` (harness and ground truth), `lab/`, `tests/`, `docs/`.
