@@ -47,3 +47,41 @@ jobs:
         run: |
           "$RUNNER_TEMP/osv-scanner" scan source --config osv-scanner.toml \
             --lockfile uv.lock --lockfile ui/package-lock.json
+
+  images:
+    name: Container images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ${{ fromJSON(github.event_name == 'schedule' && '["main", "dev"]' || '[""]') }}
+    env:
+      # Only findings someone can act on: serious and already fixed upstream.
+      TRIVY_SEVERITY: HIGH,CRITICAL
+      TRIVY_IGNORE_UNFIXED: "true"
+      TRIVY_SCANNERS: vuln
+      TRIVY_EXIT_CODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      # Latest stable release when checked on 2026-12-29.
+      - name: Install Trivy
+        env:
+          VERSION: "0.77.0"
+          SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+        run: |
+          archive="$RUNNER_TEMP/trivy.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://github.com/aquasecurity/trivy/releases/download/v${VERSION}/trivy_${VERSION}_Linux-64bit.tar.gz"
+          echo "${SHA256}  ${archive}" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" trivy
+      - run: docker build --pull --tag corvus:audit .
+      - name: Scan the Corvus image
+        run: '"$RUNNER_TEMP/trivy" image corvus:audit'
+      # Same tag as docker-compose.yml.
+      - name: Scan the Postgres image
+        if: ${{ !cancelled() }}
+        run: '"$RUNNER_TEMP/trivy" image --ignore-policy .github/trivy-postgres.rego postgres:18'
