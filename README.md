@@ -160,6 +160,8 @@ uv sync --group dev
 cd ui && npm ci && npm run build && cd ..
 ```
 
+- `.python-version` selects Python 3.14; some dependencies have no
+  3.15 build yet.
 - `uv sync --group dev` installs the package and the dev tools
   (equivalently `make install`, which runs exactly that).
 - `npm ci && npm run build` builds the console into `ui/dist`, which
@@ -565,7 +567,7 @@ Commands (full detail in [Run it yourself](#run-it-yourself)): `make install`, `
 
 Continuous integration: `.github/workflows/ci.yml` runs on every push to `dev` and `main` and on pull requests: lint and types, the Python tests against a throwaway Postgres, the UI tests and build, and a gitleaks scan of the full history. It uses no secrets and calls no model. Tests that need the unpublished lab replays or the large replay datasets skip there, so run the full suite locally before a release.
 
-Dependency audit: `.github/workflows/audit.yml` checks `uv.lock` and `ui/package-lock.json` against the OSV database on the same events, and weekly for both `main` and `dev`. Exceptions live in `osv-scanner.toml`, need a reason, and expire: after their date the audit fails again. Container images are not covered.
+Dependency audit: `.github/workflows/audit.yml` checks `uv.lock` and `ui/package-lock.json` against the OSV database on the same events, and weekly for both `main` and `dev`. Exceptions live in `osv-scanner.toml`, need a reason, and expire: after their date the audit fails again. The same workflow builds the Corvus image and scans it and `postgres:18` with Trivy; it fails on high or critical vulnerabilities that already have a fix. The temporary exception for the Postgres image is in `.github/trivy-postgres.rego`.
 
 Delivery metrics: `scripts/dora_metrics.py` records deployments and reports the five DORA metrics (see [docs/dora.md](docs/dora.md)).
 
@@ -580,7 +582,7 @@ Rules for contributions:
 5. Any change to normalizers, correlation, prompts or models runs the eval harness and reports the metric delta; false positives are the primary gate and detected attack chains must not regress.
 6. Python 3.14 with type hints and small modules; code, comments and docs in English. OCSF classes, activity ids and attributes are checked against the pinned v1.9.0 schema, and every normalizer ships with a fixture-based test. Every pin (schema, runtime, image, dependency, dataset, rule release) is the latest stable release when it is pinned, with the date recorded.
 7. Anything sent to a hosted model is checked against the real API before it counts as done; stub transports cannot reveal schema or punctuation behaviour. Every reported number names what it counts and reproduces from a committed script.
-8. CI and the dependency audit must pass. An audit exception goes in `osv-scanner.toml` with a reason and an `effectiveUntil` date at most 90 days ahead; permanent exceptions are not accepted.
+8. CI and the dependency audit must pass. An audit exception goes in `osv-scanner.toml` (packages) or `.github/trivy-postgres.rego` (Postgres image) with a reason and an expiry date at most 90 days ahead; permanent exceptions are not accepted.
 9. Pitfalls to check before finishing: graceful SIGTERM, lease expiry races and idempotent jobs, bounded queues, backoff with jitter, timezone-aware UTC, null vs missing fields, idempotent migrations, bounded tool loops, strict JSON validation, escaped untrusted data in prompts, no timing-dependent tests, and filters that reject empty or placeholder values instead of matching everything.
 
 ## History

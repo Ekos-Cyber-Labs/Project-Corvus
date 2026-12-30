@@ -23,7 +23,7 @@ metric).
 | Network exfiltration beyond the filter | Content filtering is not network control: network-level egress is the operator's firewall; the HTTP client only talks to an allowlist of hosts (model endpoints, Wazuh). |
 | Ground-truth leakage in evaluation | Dataset names, source file names, ground-truth technique ids, anchors and step windows never reach a model; a harness test enforces it. |
 | XSS from logs or model output in the UI | Render as text only; strict Content-Security-Policy. |
-| Vulnerable or tampered dependency | Python and UI packages are locked with hashes (`uv.lock`, `ui/package-lock.json`). `.github/workflows/audit.yml` checks both against the OSV database; exceptions in `osv-scanner.toml` need a reason and expire. CI actions are pinned by commit SHA and run with a read-only token and no repository secrets. |
+| Vulnerable or tampered dependency | Python and UI packages are locked with hashes (`uv.lock`, `ui/package-lock.json`). `.github/workflows/audit.yml` checks both against the OSV database and scans the Corvus and Postgres images for serious vulnerabilities with a fix; exceptions need a reason and expire. CI actions are pinned by commit SHA and run with a read-only token and no repository secrets. |
 | Secrets committed to the repository | gitleaks scans the full history in CI, and staged changes before each commit where the hooks are installed (`uv run pre-commit install`). |
 | Cost / DoS | Per-cluster size limits, per-incident token budget, bounded queue, USD spend cap with degraded mode. |
 
@@ -36,6 +36,5 @@ below it), the one-level inflation cap (same database CHECK), and the
 security validator that quarantines echoing or steered outputs.
 
 Out of scope for this document: operator host hardening and firewall rules
-(the deployer's responsibility); vLLM, Postgres and other container
-image CVEs (tracked by image updates; the dependency audit does not scan
-images).
+(the deployer's responsibility); vLLM CVEs and image vulnerabilities
+without a published fix (tracked by image updates).
