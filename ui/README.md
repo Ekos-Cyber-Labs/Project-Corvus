@@ -26,6 +26,8 @@ Run the API on port 8000, then:
 npm run dev
 ```
 
+Keep the dev server on localhost: do not start it with `--host`.
+
 Vite serves the app and proxies `/api` to `http://127.0.0.1:8000`. Existing hash URLs keep working: `#/`, `#/incidents`, `#/incidents/<id>`, `#/rules`, `#/rules/<id>` and `#/rules?status=shadow`.
 
 ## Build
@@ -36,3 +38,5 @@ npm test
 ```
 
 `npm run build` runs `tsc --noEmit` and writes the offline bundle to `ui/dist`. Fonts are self-hosted from the build, never a CDN.
+
+Tests run in a fixed non-UTC time zone (`test.env.TZ` in `vite.config.ts`), so checks on local-time labels give the same result on any machine.

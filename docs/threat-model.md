@@ -1,8 +1,9 @@
 # Corvus threat model
 
 Attackers control parts of log content that flow into prompts: usernames,
-command lines, URLs, user agents, file and task names. All controls below
-live in `corvus/guardrails`, which wraps every model call. Every guardrail
+command lines, URLs, user agents, file and task names. The model-call
+controls live in `corvus/guardrails`, which wraps every model call; other
+rows name where their control lives. Every guardrail
 block is logged and counted by the evaluation harness (injection robustness
 metric).
 
@@ -22,6 +23,8 @@ metric).
 | Network exfiltration beyond the filter | Content filtering is not network control: network-level egress is the operator's firewall; the HTTP client only talks to an allowlist of hosts (model endpoints, Wazuh). |
 | Ground-truth leakage in evaluation | Dataset names, source file names, ground-truth technique ids, anchors and step windows never reach a model; a harness test enforces it. |
 | XSS from logs or model output in the UI | Render as text only; strict Content-Security-Policy. |
+| Vulnerable or tampered dependency | Python and UI packages are locked with hashes (`uv.lock`, `ui/package-lock.json`). `.github/workflows/audit.yml` checks both against the OSV database; exceptions in `osv-scanner.toml` need a reason and expire. CI actions are pinned by commit SHA and run with a read-only token and no repository secrets. |
+| Secrets committed to the repository | gitleaks scans the full history in CI, and staged changes before each commit where the hooks are installed (`uv run pre-commit install`). |
 | Cost / DoS | Per-cluster size limits, per-incident token budget, bounded queue, USD spend cap with degraded mode. |
 
 What the injection detector is not: the detector is a signal, not a
@@ -33,5 +36,6 @@ below it), the one-level inflation cap (same database CHECK), and the
 security validator that quarantines echoing or steered outputs.
 
 Out of scope for this document: operator host hardening and firewall rules
-(the deployer's responsibility); vLLM and Postgres CVEs (tracked by image
-updates).
+(the deployer's responsibility); vLLM, Postgres and other container
+image CVEs (tracked by image updates; the dependency audit does not scan
+images).

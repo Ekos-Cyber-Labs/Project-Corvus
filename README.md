@@ -473,6 +473,12 @@ cd ui && npm test && npm run build
   scratch database you may drop (part 11); the full-suite result for
   this guide is in the checklist at the end of this change (run
   against a scratch database, then dropped).
+- `test_real_triaged_payloads_match_oracle` replays payloads from the
+  local `corvus` database, and skips when that database is absent or
+  empty. It took over 10 minutes with 1,730 stored pseudonyms.
+- CI repeats lint, tests and the UI build on every push to `dev` and
+  `main` (see [Development](#development)). It has neither the lab replays
+  nor a populated `corvus` database, so it does not replace a full local run.
 - `npm test` in `ui/` runs the console tests (verified here); `npm
   run build` type-checks and builds `ui/dist` (verified here).
 - Evals write under `eval/reports/`: `corvus eval run` (load, detect,
@@ -574,7 +580,8 @@ Rules for contributions:
 5. Any change to normalizers, correlation, prompts or models runs the eval harness and reports the metric delta; false positives are the primary gate and detected attack chains must not regress.
 6. Python 3.14 with type hints and small modules; code, comments and docs in English. OCSF classes, activity ids and attributes are checked against the pinned v1.9.0 schema, and every normalizer ships with a fixture-based test. Every pin (schema, runtime, image, dependency, dataset, rule release) is the latest stable release when it is pinned, with the date recorded.
 7. Anything sent to a hosted model is checked against the real API before it counts as done; stub transports cannot reveal schema or punctuation behaviour. Every reported number names what it counts and reproduces from a committed script.
-8. Pitfalls to check before finishing: graceful SIGTERM, lease expiry races and idempotent jobs, bounded queues, backoff with jitter, timezone-aware UTC, null vs missing fields, idempotent migrations, bounded tool loops, strict JSON validation, escaped untrusted data in prompts, no timing-dependent tests, and filters that reject empty or placeholder values instead of matching everything.
+8. CI and the dependency audit must pass. An audit exception goes in `osv-scanner.toml` with a reason and an `ignoreUntil` date at most 90 days ahead; permanent exceptions are not accepted.
+9. Pitfalls to check before finishing: graceful SIGTERM, lease expiry races and idempotent jobs, bounded queues, backoff with jitter, timezone-aware UTC, null vs missing fields, idempotent migrations, bounded tool loops, strict JSON validation, escaped untrusted data in prompts, no timing-dependent tests, and filters that reject empty or placeholder values instead of matching everything.
 
 ## History
 
