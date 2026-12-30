@@ -6,7 +6,7 @@ on:
   pull_request:
   workflow_dispatch:
   # New advisories appear without code changes. GitHub runs schedules only
-  # from the default branch, so this starts once the file reaches main.
+  # from the default branch; the weekly run audits main and dev.
   schedule:
     - cron: "23 13 * * 1"
 
@@ -22,9 +22,15 @@ jobs:
     name: Known vulnerabilities
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # Empty means the commit that triggered the run.
+        ref: ${{ fromJSON(github.event_name == 'schedule' && '["main", "dev"]' || '[""]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ matrix.ref }}
           persist-credentials: false
       # Latest stable release when checked on 2026-12-28.
       - name: Install osv-scanner
