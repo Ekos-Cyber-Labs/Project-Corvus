@@ -37,4 +37,6 @@ security validator that quarantines echoing or steered outputs.
 
 Out of scope for this document: operator host hardening and firewall rules
 (the deployer's responsibility); vLLM CVEs and image vulnerabilities
-without a published fix (tracked by image updates).
+without a published fix (tracked by image updates). The audit scans newly
+pulled images; updating the containers already running is the deployer's
+responsibility (`README.md`, part 11).

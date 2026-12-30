@@ -490,7 +490,27 @@ cd ui && npm test && npm run build
   evidence; needs stored rules and variant exports). Numbers already
   measured live in the Results table above; this guide adds none.
 
-### 11. Stop, reset, and clean up
+### 11. Update, stop, reset, and clean up
+
+Update the images. Containers keep the image they started with, and the
+dependency audit scans newly pulled images, not the ones you run. Back
+up first, to a path outside the repository:
+
+```bash
+export CORVUS_ENV_FILE=/run/corvus/corvus.env
+docker compose exec -T postgres pg_dump -U corvus -Fc corvus > /path/outside/repo/corvus.dump
+docker compose pull postgres
+docker compose build --pull
+docker compose up -d
+```
+
+- `pg_dump` saves one database; repeat it for every other database you
+  want to keep. To check a backup, restore it into a new database with
+  `createdb` and `pg_restore`.
+- This covers Postgres 18 minor releases (tested from 18.6 to 18.7).
+  A new major version needs a data migration.
+
+Stop the stack:
 
 ```bash
 CORVUS_ENV_FILE=/run/corvus/corvus.env docker compose down
@@ -561,7 +581,7 @@ Only public datasets (OTRF Security-Datasets, EVTX-ATTACK-SAMPLES) or lab-genera
 
 ## Development
 
-Corvus is alpha and is developed on the `dev` branch. `main` only receives a version when `dev` is stable; the hackathon submission is the tag `v1.0-submission` and is never moved.
+Corvus is alpha and is developed on the `dev` branch. `main` only receives a version when `dev` is stable, plus security updates (vulnerable packages and images) and the audit that finds them; the hackathon submission is the tag `v1.0-submission` and is never moved.
 
 Commands (full detail in [Run it yourself](#run-it-yourself)): `make install`, `make lint` (ruff, ruff format check, mypy), `make test` (full pytest; needs Postgres, see part 10), `make ui-test`, `make up` / `make down`, `corvus version`, `corvus db migrate`. Secrets reach the services only through a file outside the repository (`CORVUS_ENV_FILE`).
 
