@@ -580,7 +580,7 @@ Rules for contributions:
 5. Any change to normalizers, correlation, prompts or models runs the eval harness and reports the metric delta; false positives are the primary gate and detected attack chains must not regress.
 6. Python 3.14 with type hints and small modules; code, comments and docs in English. OCSF classes, activity ids and attributes are checked against the pinned v1.9.0 schema, and every normalizer ships with a fixture-based test. Every pin (schema, runtime, image, dependency, dataset, rule release) is the latest stable release when it is pinned, with the date recorded.
 7. Anything sent to a hosted model is checked against the real API before it counts as done; stub transports cannot reveal schema or punctuation behaviour. Every reported number names what it counts and reproduces from a committed script.
-8. CI and the dependency audit must pass. An audit exception goes in `osv-scanner.toml` with a reason and an `ignoreUntil` date at most 90 days ahead; permanent exceptions are not accepted.
+8. CI and the dependency audit must pass. An audit exception goes in `osv-scanner.toml` with a reason and an `effectiveUntil` date at most 90 days ahead; permanent exceptions are not accepted.
 9. Pitfalls to check before finishing: graceful SIGTERM, lease expiry races and idempotent jobs, bounded queues, backoff with jitter, timezone-aware UTC, null vs missing fields, idempotent migrations, bounded tool loops, strict JSON validation, escaped untrusted data in prompts, no timing-dependent tests, and filters that reject empty or placeholder values instead of matching everything.
 
 ## History
